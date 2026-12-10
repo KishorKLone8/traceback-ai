@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TraceBack AI — Autonomous Blind-Vault Lost & Found SaaS</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+            <circle cx="12" cy="11" r="3"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">TraceBack <span class="accent">AI</span></div>
+          <div class="brand-sub">Blind-Vault Forensic Recovery SaaS</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <label class="org-picker">
+          <span class="micro-label">Workspace</span>
+          <select id="orgSelect"></select>
+        </label>
+
+        <button id="engineBadge" class="pill pill-engine" title="Configure Gemini Vision API Key">
+          <span class="dot"></span>
+          <span id="engineBadgeText">Hybrid 4D Forensic Engine</span>
+        </button>
+
+        <button id="notifBtn" class="icon-btn" title="Notifications">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span id="notifBadge" class="badge hidden">0</span>
+        </button>
+
+        <button id="authBtn" class="pill pill-auth">
+          <span id="authLabel">Sign In (Email)</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="overview">Command Center</button>
+      <button class="nav-tab" data-tab="report">Report Lost / Found</button>
+      <button class="nav-tab" data-tab="matches">Matches & Blind-Vault <span id="tabMatchCount" class="tab-pill">0</span></button>
+      <button class="nav-tab" data-tab="custody">Custody & Recovery</button>
+      <button class="nav-tab" data-tab="benchmark">Accuracy Benchmark Lab</button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- TAB 1: COMMAND CENTER -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="hero-banner">
+          <div class="hero-copy">
+            <div class="eyebrow">ZERO-LEAKAGE AGENTIC WORKFLOW</div>
+            <h1>Stop photo spoilers. Verify true owners autonomously.</h1>
+            <p>
+              Unlike standard Lost &amp; Found boards that expose item photos to scammers, TraceBack AI seals found photos in a
+              <strong>Blind-Vault</strong>, matches across <strong>4 dimensions</strong> (Visual dHash+HSV, Semantic NLP, Geospatial Corridor, Temporal Causality),
+              and verifies ownership via <strong>3 adversarial non-leading questions</strong> before issuing a Custody Release Token.
+            </p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" data-goto="report" data-kind="lost">+ Report Lost Item</button>
+              <button class="btn btn-secondary" data-goto="report" data-kind="found">+ Log Found Item (Blind-Vault)</button>
+              <button id="quickDemoBtn" class="btn btn-ghost">Try Instant MacBook Match Demo</button>
+            </div>
+          </div>
+          <div class="pipeline-steps-card">
+            <div class="card-title">Autonomous 6-Stage Agent Loop</div>
+            <ol class="pipeline-list">
+              <li><span>1</span> <strong>Forensic Intake:</strong> dHash + HSV + EXIF + Blind-Vault blur</li>
+              <li><span>2</span> <strong>4D Matcher:</strong> Visual, Semantic, Corridor &amp; Causality Gate</li>
+              <li><span>3</span> <strong>Adversarial Verifier:</strong> 3 zero-spoiler challenge questions</li>
+              <li><span>4</span> <strong>Alert Dispatcher:</strong> Instant in-app &amp; webhook alerts</li>
+              <li><span>5</span> <strong>Custody Handoff:</strong> 6-digit release token + Safe Desk</li>
+              <li><span>6</span> <strong>Closed Audit Trail:</strong> Immutable recovery verification</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="split-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Live Autonomous Agent Trace</h2>
+              <span class="micro-pill">Real-time Audit Stream</span>
+            </div>
+            <div id="agentFeed" class="agent-feed"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Active Workspace Inventory</h2>
+              <div class="filter-pills">
+                <button class="filter-chip active" data-inv="all">All</button>
+                <button class="filter-chip" data-inv="lost">Lost</button>
+                <button class="filter-chip" data-inv="found">Found</button>
+              </div>
+            </div>
+            <div id="inventoryGrid" class="inventory-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: REPORT STUDIO -->
+      <section id="tab-report" class="tab-panel">
+        <div class="split-grid report-layout">
+          <form id="reportForm" class="panel form-panel">
+            <div class="panel-header">
+              <h2>Intake & Forensic Submission</h2>
+              <div class="kind-toggle">
+                <button type="button" class="kind-btn active" data-kind="lost">Lost Item</button>
+                <button type="button" class="kind-btn" data-kind="found">Found Item</button>
+              </div>
+            </div>
+
+            <input type="hidden" id="reportKind" value="lost" />
+
+            <div class="form-row two-col">
+              <label>
+                <span>Item Title *</span>
+                <input type="text" id="itemTitle" required placeholder="e.g. Sony WH-1000XM5 Headphones" />
+              </label>
+              <label>
+                <span>Category *</span>
+                <select id="itemCategory">
+                  <option value="headphones">Headphones / Audio</option>
+                  <option value="laptop">Laptop / Tablet</option>
+                  <option value="phone">Smartphone</option>
+                  <option value="backpack">Backpack / Bag</option>
+                  <option value="wallet">Wallet / Cardholder</option>
+                  <option value="watch">Watch / Wearable</option>
+                  <option value="keys">Keys / Keyfob</option>
+                  <option value="glasses">Glasses / Eyewear</option>
+                  <option value="other">Other</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="form-row three-col">
+              <label>
+                <span>Brand / Model</span>
+                <input type="text" id="itemBrand" placeholder="e.g. Sony, Apple, JanSport" />
+              </label>
+              <label>
+                <span>Primary Color</span>
+                <input type="text" id="itemColor1" placeholder="e.g. black, crimson, navy" />
+              </label>
+              <label>
+                <span>Secondary / Accent Color</span>
+                <input type="text" id="itemColor2" placeholder="e.g. yellow, silver, orange" />
+              </label>
+            </div>
+
+            <label>
+              <span>Detailed Description *</span>
+              <textarea id="itemDesc" rows="3" required placeholder="Describe where, how, and key visual/functional details..."></textarea>
+            </label>
+
+            <label>
+              <span>Distinguishing Marks (stickers, scratches, accessories)</span>
+              <input type="text" id="itemMarks" placeholder="e.g. Cyan triangle sticker on lid; gray fabric pouch" />
+            </label>
+
+            <label id="hiddenNotesWrap" class="hidden vault-note-box">
+              <span>Private Blind-Vault Forensic Notes (NEVER shown publicly — used by AI to verify owner)</span>
+              <input type="text" id="itemHiddenNotes" placeholder="e.g. Lockscreen shows golden retriever; serial ends in 8K4P" />
+            </label>
+
+            <div class="form-row two-col">
+              <label>
+                <span>Photo Upload (Optional — EXIF, dHash &amp; HSV analyzed)</span>
+                <input type="file" id="itemImage" accept="image/*" />
+              </label>
+              <div class="upload-preview-box" id="uploadPreviewBox">
+                <span>No photo selected</span>
+              </div>
+            </div>
+
+            <div class="form-row two-col">
+              <label>
+                <span>Location Name *</span>
+                <input type="text" id="itemLocation" required placeholder="e.g. Student Union Room 204" />
+              </label>
+              <label>
+                <span>Event Timestamp (Local)</span>
+                <input type="datetime-local" id="itemTime" />
+              </label>
+            </div>
+
+            <div class="zone-map-box">
+              <div class="zone-map-header">
+                <span>Workspace Pin Selector (Click map or zone to set GPS coordinates)</span>
+                <span id="coordReadout" class="mono">37.7795, -122.4140</span>
+              </div>
+              <div class="zone-chips" id="zonePresetChips"></div>
+              <svg id="zoneSvgMap" viewBox="0 0 500 180" class="zone-svg"></svg>
+              <input type="hidden" id="itemZoneId" />
+              <input type="hidden" id="itemLat" />
+              <input type="hidden" id="itemLng" />
+            </div>
+
+            <div class="form-row two-col">
+              <label>
+                <span>Timestamp Uncertainty (± hours)</span>
+                <input type="number" id="itemUncertainty" value="2" min="0.5" max="48" step="0.5" />
+              </label>
+              <div class="submit-wrap">
+                <button type="submit" id="submitItemBtn" class="btn btn-primary btn-lg">
+                  Submit &amp; Run Autonomous Agent
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Autonomous Intake Output</h2>
+              <span class="micro-pill">Instant 4D Scan</span>
+            </div>
+            <div id="intakeResultBox" class="intake-result-empty">
+              <p>Submit a Lost or Found report to watch the AI Forensic Agent extract visual signatures, seal Blind-Vault previews, and scan across all opposite-kind reports in real time.</p>
+              <button type="button" id="prefillMacbookBtn" class="btn btn-secondary">
+                Pre-fill Demo: Lost Silver MacBook Pro (Apex Uni)
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MATCHES & BLIND-VAULT -->
+      <section id="tab-matches" class="tab-panel">
+        <div class="panel-header standalone">
+          <div>
+            <h2>Autonomous 4D Matches &amp; Blind-Vault Verification</h2>
+            <p class="muted">Found item photos remain blurred until the claimant passes the AI Ownership Challenge.</p>
+          </div>
+          <button id="refreshBtn" class="btn btn-ghost">Refresh Matches</button>
+        </div>
+        <div id="matchesList" class="matches-list"></div>
+      </section>
+
+      <!-- TAB 4: CUSTODY & RECOVERY -->
+      <section id="tab-custody" class="tab-panel">
+        <div class="panel-header standalone">
+          <div>
+            <h2>Verified Custody Handoff &amp; Recovery Hub</h2>
+            <p class="muted">Confirm the claimant's 6-digit Custody Release Token at the recommended Safe Exchange Desk to close recovery.</p>
+          </div>
+        </div>
+        <div id="custodyList" class="custody-list"></div>
+      </section>
+
+      <!-- TAB 5: ACCURACY BENCHMARK LAB -->
+      <section id="tab-benchmark" class="tab-panel">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>AI Matching &amp; Anti-Fraud Accuracy Benchmark Lab</h2>
+              <p class="muted">Runs 8 ground-truth multi-modal, causality, synonym, and adversarial verification tests against the live backend engine.</p>
+            </div>
+            <button id="runBenchmarkBtn" class="btn btn-primary">Run Live 8-Case Benchmark</button>
+          </div>
+          <div id="benchmarkSummary" class="benchmark-summary hidden"></div>
+          <div id="benchmarkCases" class="benchmark-cases">
+            <p class="muted">Click <strong>Run Live 8-Case Benchmark</strong> to execute live accuracy &amp; anti-fraud verification tests.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Notification Drawer -->
+  <aside id="notifDrawer" class="drawer hidden">
+    <div class="drawer-header">
+      <h3>Autonomous Alerts</h3>
+      <div class="drawer-actions">
+        <button id="markAllReadBtn" class="btn-link">Mark all read</button>
+        <button id="closeNotifBtn" class="icon-btn">&times;</button>
+      </div>
+    </div>
+    <div id="notifList" class="notif-list"></div>
+  </aside>
+
+  <!-- Auth Modal -->
+  <div id="authModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Log in with Registration Email</h3>
+        <button class="icon-btn" data-close-modal="authModal">&times;</button>
+      </div>
+      <form id="authForm" class="modal-body">
+        <p class="muted">Authenticate with your registration email to track lost/found reports, unlock Blind-Vault verifications, and receive custody tokens.</p>
+        <label>
+          <span>Registration Email *</span>
+          <input type="email" id="loginEmail" required placeholder="you@domain.com" />
+        </label>
+        <label>
+          <span>Display Name</span>
+          <input type="text" id="loginName" placeholder="Your Name" />
+        </label>
+        <label>
+          <span>Role</span>
+          <select id="loginRole">
+            <option value="member">Owner / Finder</option>
+            <option value="admin">Workspace Ops Admin</option>
+          </select>
+        </label>
+        <label>
+          <span>Optional Alert Webhook URL (Slack / Discord / Pipedream)</span>
+          <input type="url" id="loginWebhook" placeholder="https://..." />
+        </label>
+        <div class="quick-logins">
+          <button type="button" class="btn btn-ghost btn-sm" data-quick-email="judge@hackathon.dev" data-quick-name="Hackathon Evaluator">Use judge@hackathon.dev</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-quick-email="alex.chen@demo.edu" data-quick-name="Alex Chen">Use alex.chen@demo.edu</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-quick-email="maya.patel@transit.org" data-quick-name="Maya Patel">Use maya.patel@transit.org</button>
+        </div>
+        <button type="submit" class="btn btn-primary">Save &amp; Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Gemini BYOK Modal -->
+  <div id="engineModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>AI Forensic Engine Settings</h3>
+        <button class="icon-btn" data-close-modal="engineModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted">
+          TraceBack AI works 100% out-of-the-box using its <strong>Hybrid 4D Forensic Engine</strong> (Pillow dHash + HSV Color Histograms + Synonym NLP + Causality Gate).
+          Optionally attach a <strong>Gemini API Key</strong> for live Gemini 2.5 Flash multimodal vision &amp; reasoning during this browser session.
+        </p>
+        <label>
+          <span>Session Gemini API Key (optional, stored only in sessionStorage)</span>
+          <input type="password" id="geminiKeyInput" placeholder="AIza..." />
+        </label>
+        <div class="modal-footer-row">
+          <button type="button" id="clearGeminiKeyBtn" class="btn btn-ghost">Use Built-in Hybrid Engine</button>
+          <button type="button" id="saveGeminiKeyBtn" class="btn btn-primary">Apply Session Key</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ownership Challenge Modal -->
+  <div id="challengeModal" class="modal hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3>Blind-Vault Ownership Verification</h3>
+        <button class="icon-btn" data-close-modal="challengeModal">&times;</button>
+      </div>
+      <div id="challengeModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
