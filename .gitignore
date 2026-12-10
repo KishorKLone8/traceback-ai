@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.db
+*.sqlite
+*.sqlite3
+.env
+.venv/
+venv/
+data/
+.DS_Store
+Thumbs.db
+*.log
